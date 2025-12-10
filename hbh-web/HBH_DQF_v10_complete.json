@@ -1,0 +1,177 @@
+{
+  "meta": {
+    "version": "v11",
+    "title": "HBH FHA MVP \u2013 Dynamic Questionnaire Flow (DQF v11)",
+    "description": "Updated flow: Landing → Quiz (4 questions) → Results → Full Application (2 stages). Skips greeting and confirmation stages."
+  },
+  "flow": {
+    "stage0_greeting": {
+      "questions": [
+        {
+          "id": "preferred_name",
+          "type": "text",
+          "label": "What should we call you?"
+        },
+        {
+          "id": "is_18_plus",
+          "type": "boolean",
+          "label": "Are you 18 or older?",
+          "exit_if": false
+        }
+      ]
+    },
+    "stage1_early_estimate": {
+      "questions": [
+        {
+          "id": "state",
+          "type": "single_select",
+          "label": "State",
+          "options": "All 56 US states/territories from FHA data"
+        },
+        {
+          "id": "county", 
+          "type": "single_select",
+          "label": "County",
+          "options": "Dynamic based on selected state"
+        },
+        {
+          "id": "monthly_income",
+          "type": "currency",
+          "label": "Monthly Household Income (USD)",
+          "placeholder": "4,000"
+        },
+        {
+          "id": "monthly_debts",
+          "type": "currency",
+          "label": "Monthly Debt (USD)",
+          "placeholder": "500"
+        },
+        {
+          "id": "credit_band",
+          "type": "single_select",
+          "label": "Credit Score Range",
+          "options": ["300-579", "580-669", "670-739", "740-799", "800+"]
+        }
+      ],
+      "result": {
+        "display": "With $0 down, we estimate you qualify to buy a home up to ${loan_amount}",
+        "confidence": "baseline"
+      }
+    },
+    "stage2_value_building": {
+      "questions": [
+        {
+          "id": "timeline",
+          "type": "single_select",
+          "label": "When do you plan to buy your home?",
+          "options": ["0-3 months", "3-6 months", "6-12 months", "More than 12 months", "Just exploring"]
+        },
+        {
+          "id": "units",
+          "type": "single_select",
+          "label": "How many units will your home have?",
+          "options": ["Single family home (1 unit)", "Duplex (2 units)", "Triplex (3 units)", "Fourplex (4 units)"]
+        },
+        {
+          "id": "employment_income",
+          "type": "multi_select",
+          "label": "What types of income do you have?",
+          "options": [
+            "Wage or Salary (W-2 Employment)",
+            "Self-Employed", 
+            "Independent Contractor (1099)",
+            "Investment Income (Dividends, Crypto Staking, etc.)",
+            "Social Security Income, Pension, Retirement Benefits",
+            "Disability, Injury, or Military Benefits",
+            "Other (Please Explain)"
+          ],
+          "conditional": {
+            "if_other_selected": {
+              "id": "employment_income_other",
+              "type": "text",
+              "label": "Please explain:",
+              "placeholder": "Describe your other income source..."
+            }
+          }
+        },
+        {
+          "id": "current_rent",
+          "type": "currency",
+          "label": "What is your current monthly rent?",
+          "placeholder": "1,500"
+        },
+        {
+          "id": "savings",
+          "type": "single_select",
+          "label": "How much do you have saved for closing costs? (It's okay if you don't)",
+          "options": ["$0-1,000", "$1,000-5,000", "$5,000-10,000", "$10,000+"]
+        }
+      ]
+    },
+    "stage3_contact_gate": {
+      "questions": [
+        {
+          "id": "email",
+          "type": "email",
+          "label": "Email"
+        },
+        {
+          "id": "phone",
+          "type": "phone",
+          "label": "Mobile (optional)",
+          "placeholder": "(555) 123-4567",
+          "optional": true
+        },
+        {
+          "id": "dob",
+          "type": "date",
+          "label": "Date of birth"
+        },
+        {
+          "id": "ssn",
+          "type": "ssn",
+          "label": "Social Security Number",
+          "placeholder": "123-45-6789",
+          "format": "XXX-XX-XXXX"
+        },
+        {
+          "id": "consents",
+          "type": "checkbox_group",
+          "label": "Permissions",
+          "options": ["I agree to the terms of service"]
+        }
+      ]
+    },
+    "stage4_results": {
+      "early_result": {
+        "text": "You may qualify for a loan of ${low}-${high}.",
+        "disclaimer": "Indicative only; not a binding offer."
+      },
+      "final_result": {
+        "text": "Based on your answers, you are {eligibilityWord} for ${low}-${high}.",
+        "confidence_levels": [
+          "may",
+          "likely",
+          "very likely"
+        ],
+        "disclaimer": "Indicative only; subject to lender verification."
+      }
+    }
+  },
+  "implementation_notes": [
+    "Stage 0 (greeting) - SKIPPED in current implementation",
+    "Stage 1 (early estimate) - Implemented as initial quiz with state/county dropdowns",
+    "Stage 2 (value building) - Implemented as first stage of full application",
+    "Stage 3 (contact gate) - Implemented as second stage of full application with SSN",
+    "FHA limits loaded from Excel file with 3,200+ county records",
+    "Mobile field is optional, SSN field added and formatted",
+    "Removed marketing consent and credit check consent options"
+  ],
+  "current_flow": [
+    "1. Landing page with hero and features",
+    "2. Quiz page with 4 questions (state, county, income, debt, credit)",
+    "3. Results page showing loan amount estimate",
+    "4. Full application with 2 stages (value building + contact info)",
+    "5. Application submission"
+  ]
+}
